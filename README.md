@@ -1,6 +1,6 @@
 # GrowEasy CSV Importer - Backend
 
-Node.js/Express API server that accepts any CSV file, parses it, and uses AI to intelligently extract and map CRM lead information into GrowEasy CRM format — regardless of column names, layouts, or data structures.
+Node.js/Express API server that accepts any CSV file, parses it, and uses AI to intelligently extract and map CRM lead information into GrowEasy CRM format regardless of column names, layouts, or data structures.
 
 ## Live URLs
 
@@ -18,7 +18,7 @@ Node.js/Express API server that accepts any CSV file, parses it, and uses AI to 
 - **SSE streaming** - Real-time progress streamed to the frontend via Server-Sent Events
 - **Multi-provider AI** - Supports OpenAI (GPT-4o-mini) and Groq (llama-3.3-70b-versatile)
 - **Skip logic** - Records with neither email nor mobile are automatically skipped
-- **Multi-value handling** - Extra emails/phones overflow into `crm_note`
+- **Multi-value handling** - Extra emails and phones overflow into `crm_note`
 - **Strict enum enforcement** - Only valid `crm_status` and `data_source` values are used
 - **Unit tested** - 21 tests covering CSV parsing and AI extraction logic
 - **Type-safe** - Full TypeScript throughout
@@ -31,9 +31,9 @@ Node.js/Express API server that accepts any CSV file, parses it, and uses AI to 
 |-------|------------|
 | Runtime | Node.js 20+, Express |
 | Language | TypeScript |
-| AI | OpenAI SDK (OpenAI GPT-4o-mini or Groq llama-3.3-70b-versatile) |
-| CSV Parsing | `csv-parse` |
-| File Upload | `multer` (memory storage) |
+| AI | OpenAI SDK (GPT-4o-mini or Groq llama-3.3-70b-versatile) |
+| CSV Parsing | csv-parse |
+| File Upload | multer (memory storage) |
 | Streaming | Server-Sent Events (SSE) |
 | Testing | Jest + ts-jest |
 | Deploy | Railway |
@@ -44,19 +44,19 @@ Node.js/Express API server that accepts any CSV file, parses it, and uses AI to 
 
 ```
 src/
-├── index.ts                  # Express app entry point
-├── routes/
-│   └── upload.ts             # POST /api/upload/preview & /api/upload/import-stream
-├── services/
-│   ├── csvParser.ts          # csv-parse wrapper + chunkArray utility
-│   └── aiExtractor.ts        # Batched AI extraction with retry and SSE streaming
-├── middleware/
-│   └── errorHandler.ts       # Centralized Express error handler
-├── types/
-│   └── crm.ts                # Shared CRM TypeScript interfaces
-└── __tests__/
-    ├── csvParser.test.ts      # 10 unit tests for CSV parsing
-    └── aiExtractor.test.ts    # 11 unit tests for AI extraction
+  index.ts                  # Express app entry point
+  routes/
+    upload.ts               # POST /api/upload/preview and /api/upload/import-stream
+  services/
+    csvParser.ts            # csv-parse wrapper and chunkArray utility
+    aiExtractor.ts          # Batched AI extraction with retry and SSE streaming
+  middleware/
+    errorHandler.ts         # Centralized Express error handler
+  types/
+    crm.ts                  # Shared CRM TypeScript interfaces
+  __tests__/
+    csvParser.test.ts       # 10 unit tests for CSV parsing
+    aiExtractor.test.ts     # 11 unit tests for AI extraction
 ```
 
 ---
@@ -66,7 +66,7 @@ src/
 ### Prerequisites
 
 - Node.js 20+
-- A Groq API key (free) → [console.groq.com](https://console.groq.com) — **or** an OpenAI API key
+- A Groq API key (free) from [console.groq.com](https://console.groq.com) or an OpenAI API key
 
 ### 1. Clone and install
 
@@ -86,8 +86,8 @@ cp .env.example .env
 ### 3. Run
 
 ```bash
-npm run dev       # Development (ts-node-dev, hot reload)
-npm run build     # Compile TypeScript
+npm run dev       # Development with hot reload (ts-node-dev)
+npm run build     # Compile TypeScript to dist/
 npm start         # Production (node dist/index.js)
 ```
 
@@ -108,14 +108,16 @@ Server starts on **http://localhost:4000**.
 | `FRONTEND_URL` | `http://localhost:3000` | CORS allowed origin |
 | `NODE_ENV` | `development` | Environment |
 
-**To use Groq (recommended — free tier available):**
+**Using Groq (recommended - free tier available):**
+
 ```env
 AI_PROVIDER=groq
 GROQ_API_KEY=your_groq_key_here
 AI_MODEL=llama-3.3-70b-versatile
 ```
 
-**To use OpenAI:**
+**Using OpenAI:**
+
 ```env
 AI_PROVIDER=openai
 OPENAI_API_KEY=your_openai_key_here
@@ -139,7 +141,7 @@ Health check endpoint.
 
 ### `POST /api/upload/preview`
 
-Parses the CSV and returns headers and sample rows. **No AI call.**
+Parses the CSV and returns headers and sample rows. No AI call.
 
 **Request:** `multipart/form-data` with a `file` field (CSV)
 
@@ -158,11 +160,11 @@ Parses the CSV and returns headers and sample rows. **No AI call.**
 
 ### `POST /api/upload/import-stream`
 
-Sends CSV records to AI in batches and streams results back via **Server-Sent Events (SSE)**.
+Sends CSV records to AI in batches and streams results back via Server-Sent Events (SSE).
 
 **Request:** `multipart/form-data` with a `file` field (CSV)
 
-**Response:** `text/event-stream` — emits JSON events:
+**Response:** `text/event-stream` - emits JSON events:
 
 | Event type | Payload |
 |------------|---------|
@@ -180,7 +182,7 @@ Sends CSV records to AI in batches and streams results back via **Server-Sent Ev
 | `created_at` | Lead creation date |
 | `name` | Full name |
 | `email` | Primary email |
-| `country_code` | Dialing code (e.g. `+91`) |
+| `country_code` | Dialing code (e.g. +91) |
 | `mobile_without_country_code` | Mobile digits only |
 | `company` | Company name |
 | `city` | City |
@@ -197,14 +199,14 @@ Sends CSV records to AI in batches and streams results back via **Server-Sent Ev
 
 ## AI Prompt Engineering
 
-The prompt instructs the AI to:
+The AI prompt instructs the model to:
 
-1. **Map columns intelligently** — `"Cell"`, `"Contact No"`, `"Tel"` → mobile; `"First Name"` + `"Last Name"` → name; etc.
-2. **Enforce enum values** — only valid `crm_status` and `data_source` values; leave blank if uncertain
-3. **Handle multi-value fields** — first email/phone in the primary field, extras appended to `crm_note`
-4. **Skip invalid records** — records with neither email nor mobile are excluded
-5. **Preserve date formats** — `created_at` must be parseable by JavaScript `new Date()`
-6. **Return structured JSON** — strict schema enforced via system prompt
+1. **Map columns intelligently** - `"Cell"`, `"Contact No"`, `"Tel"` map to mobile; `"First Name"` + `"Last Name"` combine to name
+2. **Enforce enum values** - only valid `crm_status` and `data_source` values; blank if uncertain
+3. **Handle multi-value fields** - first email/phone in the primary field, extras appended to `crm_note`
+4. **Skip invalid records** - records with neither email nor mobile are excluded
+5. **Preserve date formats** - `created_at` must be parseable by JavaScript `new Date()`
+6. **Return structured JSON** - strict schema enforced via system prompt
 
 ---
 
@@ -219,15 +221,16 @@ npm run test:coverage     # With coverage report
 
 ## Deployment
 
-Deployed on **Railway** via direct upload. To redeploy:
+Deployed on **Railway** via direct upload.
 
 ```bash
 railway login
-railway link               # Link to the groweasy-backend project
-railway up --detach        # Upload and deploy
+railway link              # Link to the groweasy-backend project
+railway up --detach       # Upload and deploy
 ```
 
-Set environment variables in the Railway dashboard or via:
+Set environment variables via Railway CLI:
+
 ```bash
 railway variables set AI_PROVIDER=groq GROQ_API_KEY=your_key FRONTEND_URL=https://your-frontend.vercel.app
 ```
@@ -238,9 +241,3 @@ railway variables set AI_PROVIDER=groq GROQ_API_KEY=your_key FRONTEND_URL=https:
 
 **Sayed Zaheer Abass**
 GitHub: [github.com/zaheernaqvi72](https://github.com/zaheernaqvi72)
-
----
-
-## Position Applied For
-
-Software Developer Intern — GrowEasy
