@@ -1,182 +1,153 @@
-# GrowEasy AI-Powered CSV Importer
+# GrowEasy CSV Importer - Backend
 
-An intelligent CSV importer that uses AI to extract and map CRM lead information from any CSV format into GrowEasy CRM fields - regardless of column names, layouts, or structures.
+Node.js/Express API server that accepts any CSV file, parses it, and uses AI to intelligently extract and map CRM lead information into GrowEasy CRM format — regardless of column names, layouts, or data structures.
 
-## Live Demo
+## Live URLs
 
-- **Frontend:** [https://groweasy-csv-importer.vercel.app](https://groweasy-csv-importer.vercel.app) _(replace with your hosted URL)_
-- **Backend:** [https://groweasy-csv-backend.railway.app](https://groweasy-csv-backend.railway.app) _(replace with your hosted URL)_
+- **Backend API:** https://groweasy-backend-production.up.railway.app
+- **Frontend App:** https://groweasy-csv-importer-frontend.vercel.app
+- **Frontend Repo:** https://github.com/zaheernaqvi72/groweasy-csv-importer-frontend
 
 ---
 
 ## Features
 
-- **Drag & Drop Upload** - Drop or browse any CSV file (up to 10MB)
-- **CSV Preview** - Virtualized table with sticky headers, horizontal & vertical scrolling - zero AI calls at this stage
-- **AI-Powered Extraction** - OpenAI GPT maps arbitrary column names to GrowEasy CRM fields in batches
-- **Retry Mechanism** - Each AI batch retries up to 3× on failure with exponential backoff
-- **Progress Indicators** - Live progress bar during AI processing
-- **Results Dashboard** - Stat cards (imported / skipped / success rate) + expandable skipped records
-- **Export CSV** - Download the extracted CRM records as a CSV file
-- **Dark Mode** - System preference detected, manually toggleable
-- **Virtualized Tables** - `@tanstack/react-virtual` for smooth rendering of large datasets
-- **Type Safety** - Full TypeScript on both frontend and backend
-- **Docker Support** - Ready-to-run `docker-compose.yml`
+- **Any CSV format** - No fixed column assumptions; AI maps whatever headers exist
+- **Batched AI extraction** - Processes records in configurable batches (default 20) to handle large files
+- **Retry with backoff** - Each batch retries up to 3x on AI failure with exponential backoff
+- **SSE streaming** - Real-time progress streamed to the frontend via Server-Sent Events
+- **Multi-provider AI** - Supports OpenAI (GPT-4o-mini) and Groq (llama-3.3-70b-versatile)
+- **Skip logic** - Records with neither email nor mobile are automatically skipped
+- **Multi-value handling** - Extra emails/phones overflow into `crm_note`
+- **Strict enum enforcement** - Only valid `crm_status` and `data_source` values are used
+- **Unit tested** - 21 tests covering CSV parsing and AI extraction logic
+- **Type-safe** - Full TypeScript throughout
 
 ---
 
 ## Tech Stack
 
-| Layer     | Technology                                    |
-|-----------|-----------------------------------------------|
-| Frontend  | Next.js 16 (App Router), TypeScript, Tailwind CSS |
-| Backend   | Node.js, Express, TypeScript                  |
-| AI        | OpenAI GPT-4o-mini (configurable)            |
-| CSV Parse | `csv-parse`                                   |
-| Upload    | `multer` (memory storage)                     |
-| UI Extras | `react-dropzone`, `@tanstack/react-virtual`, `lucide-react` |
-| Deploy    | Docker, Vercel (frontend), Railway (backend)  |
+| Layer | Technology |
+|-------|------------|
+| Runtime | Node.js 20+, Express |
+| Language | TypeScript |
+| AI | OpenAI SDK (OpenAI GPT-4o-mini or Groq llama-3.3-70b-versatile) |
+| CSV Parsing | `csv-parse` |
+| File Upload | `multer` (memory storage) |
+| Streaming | Server-Sent Events (SSE) |
+| Testing | Jest + ts-jest |
+| Deploy | Railway |
 
 ---
 
 ## Project Structure
 
 ```
-.
-├── backend/
-│   ├── src/
-│   │   ├── index.ts              # Express app entry
-│   │   ├── routes/
-│   │   │   └── upload.ts         # /api/upload/preview & /api/upload/import
-│   │   ├── services/
-│   │   │   ├── csvParser.ts      # csv-parse wrapper
-│   │   │   └── aiExtractor.ts    # OpenAI batch extraction with retry
-│   │   ├── middleware/
-│   │   │   └── errorHandler.ts   # Centralized error handling
-│   │   └── types/
-│   │       └── crm.ts            # Shared CRM TypeScript types
-│   ├── Dockerfile
-│   ├── tsconfig.json
-│   └── package.json
-│
-├── frontend/
-│   ├── app/
-│   │   ├── layout.tsx            # Root layout with ThemeProvider
-│   │   ├── page.tsx              # Main 4-step import flow
-│   │   └── globals.css
-│   ├── components/
-│   │   ├── Header.tsx            # Nav with dark mode toggle
-│   │   ├── StepIndicator.tsx     # Step 1→4 progress indicator
-│   │   ├── DropZone.tsx          # Drag & Drop / file picker
-│   │   ├── PreviewTable.tsx      # Virtualized CSV preview
-│   │   ├── CRMResultsTable.tsx   # Virtualized CRM results + skipped
-│   │   ├── ProgressBar.tsx       # Animated progress bar
-│   │   ├── StatCard.tsx          # Summary stat cards
-│   │   └── ThemeProvider.tsx     # Dark/light mode context
-│   ├── lib/
-│   │   ├── api.ts                # Typed API client (preview + import)
-│   │   └── utils.ts              # cn(), formatFileSize(), formatNumber()
-│   ├── types/
-│   │   └── crm.ts                # CRM field types & constants
-│   ├── Dockerfile
-│   └── package.json
-│
-├── docker-compose.yml
-├── .env.example
-└── README.md
+src/
+├── index.ts                  # Express app entry point
+├── routes/
+│   └── upload.ts             # POST /api/upload/preview & /api/upload/import-stream
+├── services/
+│   ├── csvParser.ts          # csv-parse wrapper + chunkArray utility
+│   └── aiExtractor.ts        # Batched AI extraction with retry and SSE streaming
+├── middleware/
+│   └── errorHandler.ts       # Centralized Express error handler
+├── types/
+│   └── crm.ts                # Shared CRM TypeScript interfaces
+└── __tests__/
+    ├── csvParser.test.ts      # 10 unit tests for CSV parsing
+    └── aiExtractor.test.ts    # 11 unit tests for AI extraction
 ```
 
 ---
 
-## Quick Start - Local Development
+## Quick Start
 
 ### Prerequisites
 
 - Node.js 20+
-- An OpenAI API key → [platform.openai.com](https://platform.openai.com)
+- A Groq API key (free) → [console.groq.com](https://console.groq.com) — **or** an OpenAI API key
 
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/your-username/groweasy-csv-importer.git
-cd groweasy-csv-importer
-```
-
-### 2. Set up the Backend
+### 1. Clone and install
 
 ```bash
-cd backend
-cp .env.example .env
-# Edit .env and set your OPENAI_API_KEY
+git clone https://github.com/zaheernaqvi72/groweasy-csv-importer-backend.git
+cd groweasy-csv-importer-backend
 npm install
-npm run dev
 ```
 
-The backend starts on **http://localhost:4000**.
-
-### 3. Set up the Frontend
+### 2. Configure environment
 
 ```bash
-cd ../frontend
-cp .env.example .env.local
-# .env.local already points to http://localhost:4000
-npm install
-npm run dev
-```
-
-The frontend starts on **http://localhost:3000**.
-
----
-
-## Docker (Full Stack)
-
-```bash
-# At the project root
 cp .env.example .env
-# Edit .env - set OPENAI_API_KEY
-
-docker-compose up --build
+# Edit .env and set your API key
 ```
 
-- Frontend → http://localhost:3000
-- Backend → http://localhost:4000
+### 3. Run
+
+```bash
+npm run dev       # Development (ts-node-dev, hot reload)
+npm run build     # Compile TypeScript
+npm start         # Production (node dist/index.js)
+```
+
+Server starts on **http://localhost:4000**.
 
 ---
 
 ## Environment Variables
 
-### Backend (`backend/.env`)
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `PORT` | `4000` | Express server port |
+| `AI_PROVIDER` | `openai` | `openai` or `groq` |
+| `GROQ_API_KEY` | *(required if using Groq)* | Groq API key |
+| `OPENAI_API_KEY` | *(required if using OpenAI)* | OpenAI API key |
+| `AI_MODEL` | provider default | Override model name |
+| `AI_BATCH_SIZE` | `20` | Records per AI batch |
+| `FRONTEND_URL` | `http://localhost:3000` | CORS allowed origin |
+| `NODE_ENV` | `development` | Environment |
 
-| Variable          | Default         | Description                         |
-|-------------------|-----------------|-------------------------------------|
-| `PORT`            | `4000`          | Express server port                 |
-| `OPENAI_API_KEY`  | *(required)*    | Your OpenAI API key                 |
-| `OPENAI_MODEL`    | `gpt-4o-mini`   | OpenAI model to use                 |
-| `AI_BATCH_SIZE`   | `20`            | Records per AI batch                |
-| `FRONTEND_URL`    | `http://localhost:3000` | CORS allowed origin          |
-| `NODE_ENV`        | `development`   | Environment                         |
+**To use Groq (recommended — free tier available):**
+```env
+AI_PROVIDER=groq
+GROQ_API_KEY=your_groq_key_here
+AI_MODEL=llama-3.3-70b-versatile
+```
 
-### Frontend (`frontend/.env.local`)
-
-| Variable               | Default                  | Description          |
-|------------------------|--------------------------|----------------------|
-| `NEXT_PUBLIC_API_URL`  | `http://localhost:4000`  | Backend API base URL |
+**To use OpenAI:**
+```env
+AI_PROVIDER=openai
+OPENAI_API_KEY=your_openai_key_here
+AI_MODEL=gpt-4o-mini
+```
 
 ---
 
 ## API Reference
 
+### `GET /api/health`
+
+Health check endpoint.
+
+**Response:**
+```json
+{ "status": "ok", "timestamp": "2026-07-07T10:00:00.000Z" }
+```
+
+---
+
 ### `POST /api/upload/preview`
 
-Parses the CSV and returns headers + rows. **No AI call.**
+Parses the CSV and returns headers and sample rows. **No AI call.**
 
-**Request:** `multipart/form-data` with `file` field (CSV)
+**Request:** `multipart/form-data` with a `file` field (CSV)
 
 **Response:**
 ```json
 {
-  "headers": ["Name", "Phone", "Email", "..."],
-  "rows": [{ "Name": "John", "Phone": "9876543210", ... }],
+  "headers": ["Name", "Phone", "Email"],
+  "rows": [{ "Name": "John", "Phone": "9876543210", "Email": "john@example.com" }],
   "totalRows": 150,
   "fileName": "leads.csv",
   "fileSize": 12345
@@ -185,35 +156,20 @@ Parses the CSV and returns headers + rows. **No AI call.**
 
 ---
 
-### `POST /api/upload/import`
+### `POST /api/upload/import-stream`
 
-Parses the CSV, sends to OpenAI in batches, returns extracted CRM records.
+Sends CSV records to AI in batches and streams results back via **Server-Sent Events (SSE)**.
 
-**Request:** `multipart/form-data` with `file` field (CSV)
+**Request:** `multipart/form-data` with a `file` field (CSV)
 
-**Response:**
-```json
-{
-  "success": [
-    {
-      "name": "John Doe",
-      "email": "john@example.com",
-      "mobile_without_country_code": "9876543210",
-      "country_code": "+91",
-      "crm_status": "GOOD_LEAD_FOLLOW_UP",
-      ...
-    }
-  ],
-  "skipped": [
-    {
-      "row": { "Notes": "no contact info" },
-      "reason": "No email or mobile"
-    }
-  ],
-  "totalImported": 148,
-  "totalSkipped": 2
-}
-```
+**Response:** `text/event-stream` — emits JSON events:
+
+| Event type | Payload |
+|------------|---------|
+| `batch` | `{ type, records, skipped, processed, total }` |
+| `batch_error` | `{ type, batchIndex, message }` |
+| `done` | `{ type: "done" }` |
+| `error` | `{ type, message }` |
 
 ---
 
@@ -230,54 +186,61 @@ Parses the CSV, sends to OpenAI in batches, returns extracted CRM records.
 | `city` | City |
 | `state` | State/province |
 | `country` | Country |
-| `lead_owner` | Owner email/name |
+| `lead_owner` | Owner email or name |
 | `crm_status` | `GOOD_LEAD_FOLLOW_UP` / `DID_NOT_CONNECT` / `BAD_LEAD` / `SALE_DONE` |
-| `crm_note` | Remarks, extra contacts, follow-ups |
-| `data_source` | One of the 5 allowed sources (or blank) |
+| `crm_note` | Remarks, extra contacts, follow-up notes |
+| `data_source` | `leads_on_demand` / `meridian_tower` / `eden_park` / `varah_swamy` / `sarjapur_plots` |
 | `possession_time` | Property possession timeline |
 | `description` | Additional description |
 
 ---
 
-## AI Prompt Engineering Highlights
+## AI Prompt Engineering
 
-- **Intelligent column mapping:** Handles `"Phone"`, `"Cell"`, `"Contact No"`, `"Tel"` → mobile; `"First Name"` + `"Last Name"` → name; etc.
-- **Skip logic:** Records without email **and** mobile are skipped automatically
-- **Multi-value handling:** Extra emails/phones go into `crm_note`
-- **Strict enum enforcement:** Only allowed `crm_status` and `data_source` values are used
-- **Batch processing:** Records processed in configurable batches (default 20) to handle large files
-- **Retry with backoff:** Each batch retries up to 3× on OpenAI failure
+The prompt instructs the AI to:
+
+1. **Map columns intelligently** — `"Cell"`, `"Contact No"`, `"Tel"` → mobile; `"First Name"` + `"Last Name"` → name; etc.
+2. **Enforce enum values** — only valid `crm_status` and `data_source` values; leave blank if uncertain
+3. **Handle multi-value fields** — first email/phone in the primary field, extras appended to `crm_note`
+4. **Skip invalid records** — records with neither email nor mobile are excluded
+5. **Preserve date formats** — `created_at` must be parseable by JavaScript `new Date()`
+6. **Return structured JSON** — strict schema enforced via system prompt
+
+---
+
+## Running Tests
+
+```bash
+npm test                  # Run all 21 tests
+npm run test:coverage     # With coverage report
+```
 
 ---
 
 ## Deployment
 
-### Frontend → Vercel
+Deployed on **Railway** via direct upload. To redeploy:
 
 ```bash
-cd frontend
-vercel --prod
-# Set NEXT_PUBLIC_API_URL to your backend URL in Vercel dashboard
+railway login
+railway link               # Link to the groweasy-backend project
+railway up --detach        # Upload and deploy
 ```
 
-### Backend → Railway / Render
-
+Set environment variables in the Railway dashboard or via:
 ```bash
-# Push to GitHub, connect Railway/Render to your repo
-# Set environment variables in dashboard:
-# OPENAI_API_KEY, OPENAI_MODEL, FRONTEND_URL, NODE_ENV=production
+railway variables set AI_PROVIDER=groq GROQ_API_KEY=your_key FRONTEND_URL=https://your-frontend.vercel.app
 ```
-
----
-
-## Position Applied For
-
-**Software Developer Intern**
 
 ---
 
 ## Author
 
-Sayed Zaheer Abbas  
-Email: [your-email@example.com]  
-GitHub: [github.com/your-username]
+**Sayed Zaheer Abass**
+GitHub: [github.com/zaheernaqvi72](https://github.com/zaheernaqvi72)
+
+---
+
+## Position Applied For
+
+Software Developer Intern — GrowEasy

@@ -1,7 +1,0 @@
-created_at,name,email,country_code,mobile_without_country_code,company,city,state,country,crm_status,crm_note,data_source
-2026-05-13 14:20:48,John Doe,john.doe@example.com,+91,9876543210,GrowEasy,Mumbai,Maharashtra,India,GOOD_LEAD_FOLLOW_UP,Client asking to reschedule demo,leads_on_demand
-2026-05-13 14:25:30,Sarah Johnson,sarah.johnson@example.com,+91,9876543211,Tech Solutions,Bangalore,Karnataka,India,DID_NOT_CONNECT,Person was busy will try again next week,meridian_tower
-2026-05-13 14:30:15,Rajesh Patel,rajesh.patel@example.com,+91,9876543212,Startup Inc,Delhi,Delhi,India,BAD_LEAD,Not interested in our services,
-2026-05-13 14:35:22,Priya Singh,priya.singh@example.com,+91,9876543213,Enterprise Corp,Pune,Maharashtra,India,SALE_DONE,Deal closed onboarding in progress,eden_park
-2026-05-14 09:10:00,Mohammed Rafiq,m.rafiq@bigco.com,+91,9001234567,BigCo Ltd,Hyderabad,Telangana,India,GOOD_LEAD_FOLLOW_UP,Wants site visit this weekend,varah_swamy
-2026-05-14 11:30:00,Ananya Iyer,ananya.iyer@startup.io,+91,8899001122,TechStart,Chennai,Tamil Nadu,India,SALE_DONE,Payment received onboarding next week,sarjapur_plots
