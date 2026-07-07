@@ -1,0 +1,7 @@
+First Name,Last Name,Phone Number,Email Address,City,Lead Status,Notes
+John,Doe,+919876543210,john.doe@example.com,Mumbai,Interested,Called twice very interested in property
+Sarah,Johnson,9876543211,sarah.j@example.com,Bangalore,Not Interested,Budget too low
+Rajesh,Patel,,rajesh.patel@example.com,Delhi,Follow Up,Asked for brochure
+Priya,Singh,9876543213,priya.singh@example.com,Pune,Hot Lead,Wants immediate possession
+Amit,Kumar,+918765432100,amit.kumar@techcorp.com,Hyderabad,Interested,Referred by existing client
+No Contact,Person,,,Chennai,Junk,No phone or email provided
